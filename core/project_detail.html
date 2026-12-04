@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} — TaskFlow AI{% endblock %}
+{% block page_title %}{{ project.name }}{% endblock %}
+{% block content %}
+<div class="card-clean p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <h4 class="fw-bold mb-1">{{ project.name }}</h4>
+      <p class="text-muted small mb-2">{{ project.description|default:"No description." }}</p>
+      <div class="small text-muted">
+        Created by <strong>{{ project.created_by.username }}</strong>
+        {% if project.deadline %} • Deadline: <strong>{{ project.deadline|date:"M d, Y" }}</strong>{% endif %}
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'kanban_project' project.pk %}" class="btn btn-role btn-sm">
+        <i class="fa-solid fa-table-columns me-1"></i> Project Kanban
+      </a>
+      {% if user.can_manage_projects %}
+      <a href="{% url 'task_create' %}?project={{ project.pk }}" class="btn btn-outline-primary btn-sm">
+        <i class="fa-solid fa-plus me-1"></i> Add Task
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card-clean p-4">
+      <h5 class="fw-bold mb-3">Tasks ({{ tasks.count }})</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle small mb-0">
+          <thead class="table-light">
+            <tr><th>Title</th><th>Status</th><th>Priority</th><th>Assignee</th><th>Due</th></tr>
+          </thead>
+          <tbody>
+            {% for task in tasks %}
+            <tr>
+              <td><a href="{% url 'task_detail' task.pk %}" class="fw-semibold text-decoration-none">{{ task.title }}</a></td>
+              <td>{{ task.get_status_display }}</td>
+              <td><span class="priority-badge priority-{{ task.priority }}">{{ task.priority }}</span></td>
+              <td>{{ task.assigned_to.username|default:"Unassigned" }}</td>
+              <td>{{ task.due_date|date:"M d"|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-3">No tasks in this project yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card-clean p-4">
+      <h6 class="fw-bold mb-3">Recent Project Activity</h6>
+      {% for act in activities %}
+        <div class="mb-3 small">
+          <strong>{{ act.actor.username|default:"System" }}</strong> {{ act.action }}
+          {% if act.detail %}<div class="text-muted">{{ act.detail }}</div>{% endif %}
+          <div class="text-muted" style="font-size:0.72rem;">{{ act.created_at|timesince }} ago</div>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">No activity yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
