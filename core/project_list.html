@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Projects — TaskFlow AI{% endblock %}
+{% block page_title %}Projects{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <p class="text-muted small mb-0">All projects in your workspace</p>
+  {% if user.can_manage_projects %}
+    <a href="{% url 'project_create' %}" class="btn btn-role btn-sm">
+      <i class="fa-solid fa-folder-plus me-1"></i> New Project
+    </a>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  {% for project in projects %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card-clean p-4 h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="badge" style="background: {{ project.color }};">{{ project.task_count }} Tasks</span>
+        {% if project.deadline %}
+          <span class="small text-muted">Due {{ project.deadline|date:"M d" }}</span>
+        {% endif %}
+      </div>
+      <h5 class="fw-bold mb-1">
+        <a href="{% url 'project_detail' project.pk %}" class="text-dark text-decoration-none">{{ project.name }}</a>
+      </h5>
+      <p class="text-muted small flex-grow-1">{{ project.description|truncatewords:20|default:"No description." }}</p>
+      <div class="mt-2">
+        <div class="d-flex justify-content-between small text-muted mb-1">
+          <span>Progress</span><span>{{ project.progress_percent }}%</span>
+        </div>
+        <div class="progress mb-3" style="height:7px;">
+          <div class="progress-bar" style="width:{{ project.progress_percent }}%;background:{{ project.color }};"></div>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{% url 'kanban_project' project.pk %}" class="btn btn-outline-primary btn-sm flex-grow-1">Kanban</a>
+          <a href="{% url 'project_detail' project.pk %}" class="btn btn-outline-secondary btn-sm">Details</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="card-clean p-5 text-center text-muted">No projects found.</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

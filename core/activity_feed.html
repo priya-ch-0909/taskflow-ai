@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Activity Feed — TaskFlow AI{% endblock %}
+{% block page_title %}Activity Feed{% endblock %}
+{% block content %}
+<div class="card-clean p-4">
+  <h5 class="fw-bold mb-3">Workspace Activity</h5>
+  {% for act in activities %}
+    <div class="d-flex gap-3 border-bottom py-3">
+      <span class="avatar-circle" style="background: {{ act.actor.accent_color|default:'#64748b' }};">
+        {{ act.actor.initials|default:"SY" }}
+      </span>
+      <div>
+        <div class="small">
+          <strong>{% if act.actor %}{{ act.actor.get_full_name|default:act.actor.username }}{% else %}System{% endif %}</strong>
+          {{ act.action }}
+          {% if act.project %}<span class="badge bg-light text-dark border ms-1">{{ act.project.name }}</span>{% endif %}
+        </div>
+        {% if act.detail %}<div class="text-muted small">{{ act.detail }}</div>{% endif %}
+        <div class="text-muted" style="font-size:0.74rem;">{{ act.created_at|date:"M d, Y H:i" }}</div>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-muted small mb-0">No activity recorded yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}
